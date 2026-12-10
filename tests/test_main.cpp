@@ -1,4 +1,4 @@
-#include "../include/nrx/ref/nref.hpp"
+#include <nrx/ref/nref.hpp>
 int main() {
 	nrx::ref::nref<int> i;
 	i = 3;

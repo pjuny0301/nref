@@ -9,7 +9,6 @@
  * TSan(스레드 sanitizer) 별도 빌드:
  *   g++ -std=c++20 -fsanitize=thread -pthread nref_test.cpp -o nref_test_tsan
  */
-#pragma once
 #include <cassert>
 #include <iostream>
 #include <string>
@@ -18,8 +17,8 @@
 #include <stdexcept>
 #include <ranges>
 
-#include "../include/nrx/ref/nref.hpp"
-#include "../include/nrx/ref/nref_dsl.hpp"
+#include <nrx/ref/nref.hpp>
+#include <nrx/ref/nref_dsl.hpp>
 
 
 using namespace nrx::ref;
@@ -40,7 +39,7 @@ static int g_pass = 0, g_fail = 0;
 #define REQUIRE(cond) do { if (!(cond)) throw std::runtime_error("REQUIRE failed: " #cond); } while(0)
 #define REQUIRE_THROWS(expr) do { \
     bool threw = false; \
-    try { (expr); } catch (const std::logic_error&) { threw = true; } \
+    try { static_cast<void>(expr); } catch (const std::logic_error&) { threw = true; } \
     if (!threw) throw std::runtime_error("REQUIRE_THROWS failed: " #expr); \
 } while(0)
 
@@ -415,7 +414,7 @@ TEST(test_concurrent_write_and_read) {
         });
     std::thread reader([&r]() {
         for (int i = 0; i < 1000; ++i) {
-            try { r.get(); }
+            try { static_cast<void>(r.get()); }
             catch (...) {}
         }
         });

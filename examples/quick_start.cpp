@@ -1,7 +1,7 @@
 #include <iostream>
 
-#include "nrx/ref/nref.hpp"
-#include "nrx/ref/nref_dsl.hpp"
+#include <nrx/ref/nref.hpp>
+#include <nrx/ref/nref_dsl.hpp>
 
 int main() {
     using nr = nrx::ref::nref<int>;

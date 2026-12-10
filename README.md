@@ -9,6 +9,44 @@ bound_view 모드에서는 편리한 다른 기능을 제공합니다.
 std::nullopt를 대입하거나 reset 메서드를 호출하면 std::nullopt로 전환됩니다.  
 이름은 nullable_reference의 준말입니다.  
 
+## 빌드 / 사용법
+헤더 전용, C++20 이상. CMake 타깃 이름은 `nrx::ref`입니다.
+
+### 내 프로젝트에서 쓰기
+```cmake
+include(FetchContent)
+FetchContent_Declare(nref GIT_REPOSITORY https://github.com/pjuny0301/nref GIT_TAG main)
+FetchContent_MakeAvailable(nref)
+
+target_link_libraries(my_app PRIVATE nrx::ref)
+```
+`add_subdirectory(nref)`도 됩니다. 이렇게 가져다 쓰면 nref의 테스트·예제는 빌드되지 않습니다.
+
+설치해서 쓰기:
+```bash
+cmake -S . -B build && cmake --install build --prefix <경로>
+```
+```cmake
+find_package(nref REQUIRED)   # CMAKE_PREFIX_PATH에 <경로>
+target_link_libraries(my_app PRIVATE nrx::ref)
+```
+
+### nref 자체 개발
+```bash
+cmake --preset debug && cmake --build --preset debug && ctest --preset debug
+cmake --preset asan  ...   # ASan + UBSan (GCC/Clang)
+cmake --preset tsan  ...   # TSan
+```
+Visual Studio에서는 폴더를 열면 `CMakePresets.json`의 프리셋이 바로 보입니다.
+
+| CMake 옵션 | 기본값 | 설명 |
+|---|---|---|
+| `NREF_BUILD_TESTS` | 직접 빌드할 때만 ON | 테스트 |
+| `NREF_BUILD_EXAMPLES` | 직접 빌드할 때만 ON | 예제 |
+| `NREF_INSTALL` | 직접 빌드할 때만 ON | install / `find_package` 파일 |
+| `NREF_MSVC_UTF8` | ON | MSVC 사용자에게 `/utf-8` 전파 (헤더의 한글 주석 보호) |
+| `NREF_SANITIZE` | 비어 있음 | 테스트용 sanitizer (예: `address;undefined`) |
+
 ## 모드 종류
 bound_live: 외부 변수 참조  
 owned_value: 자체 값 소유  
