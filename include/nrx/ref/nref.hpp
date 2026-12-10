@@ -46,17 +46,25 @@
 #include <mutex>
 #include <shared_mutex>
 
-#ifndef NDEBUG
-#include <cassert>
-#define NRX_ASSERT(x) assert(x)
-#else
-#define NRX_ASSERT(x) ((void)0)
+// nrx 공용 매크로. 다른 nrx 모듈(또는 사용자)이 먼저 정의했다면 그대로 둡니다.
+// nrx 모노레포로 옮길 때 nrx/core/config.hpp로 이동할 예정입니다.
+#ifndef NRX_ASSERT
+#  ifndef NDEBUG
+#    include <cassert>
+#    define NRX_ASSERT(x) assert(x)
+#  else
+#    define NRX_ASSERT(x) ((void)0)
+#  endif
 #endif
 
-#if defined(__GNUC__) || defined(__clang__)
-#define NRX_FORCE_INLINE __attribute__((always_inline)) inline
-#else
-#define NRX_FORCE_INLINE inline
+#ifndef NRX_FORCE_INLINE
+#  if defined(__GNUC__) || defined(__clang__)
+#    define NRX_FORCE_INLINE __attribute__((always_inline)) inline
+#  elif defined(_MSC_VER)
+#    define NRX_FORCE_INLINE __forceinline
+#  else
+#    define NRX_FORCE_INLINE inline
+#  endif
 #endif
 
 namespace nrx::ref {
@@ -522,8 +530,8 @@ public:
         return *this;
     }
 
+    // noexcept 아님: 상태(stored_pointer/bound_view)나 peer 만료에 따라 std::logic_error를 던집니다.
     nref& operator=(const OwnedT& v)
-        noexcept(std::is_nothrow_copy_assignable_v<OwnedT>)
     {
         std::unique_lock lock(mtx_);
         throw_if_peer_expired_();
@@ -550,8 +558,8 @@ public:
         return *this;
     }
 
+    // noexcept 아님: 상태(stored_pointer/bound_view)나 peer 만료에 따라 std::logic_error를 던집니다.
     nref& operator=(OwnedT&& v)
-        noexcept(std::is_nothrow_move_assignable_v<OwnedT>)
     {
         std::unique_lock lock(mtx_);
         throw_if_peer_expired_();

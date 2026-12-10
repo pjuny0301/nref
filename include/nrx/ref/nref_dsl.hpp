@@ -78,13 +78,15 @@ struct lift_stream_t {
 
 inline constexpr lift_stream_t lift_stream{};
 
+// 반환 타입을 trailing decltype으로 쓰면, clang은 requires 절보다 반환 타입을 먼저
+// 치환해서(CWG2369 미구현) range | adaptor 마다 이 operator|를 다시 시도하며 무한 재귀에 빠집니다.
+// 유효성은 requires 절이 이미 보장하므로 auto로 충분합니다.
 template<class LHS, class RHS>
 requires (!std::ranges::input_range<std::remove_cvref_t<LHS>> &&
           requires (LHS&& l, RHS&& r) {
               lift_stream(std::forward<LHS>(l)) | std::forward<RHS>(r);
           })
 auto operator|(LHS&& lhs, RHS&& rhs)
-    -> decltype(lift_stream(std::forward<LHS>(lhs)) | std::forward<RHS>(rhs))
 {
     return lift_stream(std::forward<LHS>(lhs)) | std::forward<RHS>(rhs);
 }
